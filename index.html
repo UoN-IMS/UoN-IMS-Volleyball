@@ -276,6 +276,11 @@ th.pts { color: var(--ink); }
 .weeks { margin-bottom: 14px; align-items: center; }
 .weeks.muted button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .weeks button.now::after { content: "This Sunday"; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; background: var(--ball); color: #0f2a1d; border-radius: 4px; padding: 1px 5px; }
+.weeks .nogames { flex: none; display: inline-flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 12px; border-radius: 10px; border: 1.5px solid var(--bad); background: var(--bad-soft); color: var(--bad); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.weeks .nogames small { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+.nogamesbox { display: flex; align-items: center; gap: 12px; background: var(--bad-soft); border: 1.5px solid var(--bad); color: var(--bad); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+.nogamesbox b { font-family: var(--display); font-size: 22px; text-transform: uppercase; letter-spacing: .02em; line-height: 1.1; }
+.nogamesbox span { display: block; color: var(--ink); font-size: 14px; margin-top: 2px; }
 .stagemark { flex: none; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-text); padding: 0 2px 0 8px; }
 .stagemark:first-child { padding-left: 0; }
 .searchnote { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
@@ -1170,6 +1175,16 @@ if (typeof document !== "undefined") (function () {
     const next = dated.find(([, d]) => d >= today);
     return (next || dated[dated.length - 1])[0].id;
   }
+  // this coming Sunday (UK), when it falls inside the season but has no week of fixtures: a "No games" Sunday
+  function noGamesSunday() {
+    const n = new Date(ukNow()), d = new Date(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
+    d.setDate(d.getDate() + (7 - d.getDay()) % 7);
+    const dates = state.weeks.map(weekDate).filter(Boolean);
+    if (!dates.some(x => x < d) || !dates.some(x => x > d) || dates.some(x => x.toDateString() === d.toDateString())) return null;
+    const next = dates.filter(x => x > d).sort((a, b) => a - b)[0];
+    const fmt = x => x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+    return { date: d, label: fmt(d), next: fmt(next) };
+  }
   function pickWeek() {
     const ws = state.weeks; if (!ws.length) return null;
     const cur = currentWeekId(); if (cur) return cur;
@@ -1235,11 +1250,15 @@ if (typeof document !== "undefined") (function () {
     const strip = el("div", { class: "weeks", role: "group", "aria-label": "Weeks", id: "weekStrip" });
     const multiStage = new Set(state.weeks.map(w => w.stage || "")).size > 1;
     let lastStage = null;
+    const off = noGamesSunday(); let offShown = !off;
     for (const w of state.weeks) {
+      if (!offShown && weekDate(w) > off.date) { strip.append(el("span", { class: "nogames" }, off.label, el("small", { text: "No games" }))); offShown = true; }
       if (multiStage && w.stage !== lastStage) { strip.append(el("span", { class: "stagemark", text: stageOf(w) ? stageOf(w).short : "Other" })); lastStage = w.stage; }
       const all = (w.matches || []).filter(isGame); const done = all.filter(hasResult).length;
-      strip.append(el("button", { "aria-pressed": String(w.id === state.week), class: w.id === currentWeekId() ? "now" : null, onclick: () => { state.week = w.id; if (state.filter) { state.filter = ""; store.set("ims-filter", ""); } renderScores(); } }, w.label, el("span", { class: "count", text: `${done}/${all.length}` })));
+      strip.append(el("button", { "aria-pressed": String(w.id === state.week), class: !off && w.id === currentWeekId() ? "now" : null, onclick: () => { state.week = w.id; if (state.filter) { state.filter = ""; store.set("ims-filter", ""); } renderScores(); } }, w.label, el("span", { class: "count", text: `${done}/${all.length}` })));
     }
+    if (off) v.append(el("div", { class: "nogamesbox", role: "status" }, el("div", { style: "font-size:26px", "aria-hidden": "true", text: "🚫" }),
+      el("div", {}, el("b", { text: `${off.label}: No games` }), el("span", { text: `No IMS volleyball this Sunday. Next games ${off.next}.` }))));
     v.append(strip, el("div", { id: "scoresBody" }));
     renderScoresBody();
     const act = strip.querySelector('[aria-pressed="true"]');
