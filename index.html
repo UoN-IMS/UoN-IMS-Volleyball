@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#DEB406">
+<script>/* apply the organiser's site theme before the first paint (kept from the last visit) */ try { if (localStorage.getItem("ims-season") === "christmas") document.documentElement.dataset.season = "christmas"; } catch (e) {}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +14,7 @@
 <link rel="icon" href="icon-512.png">
 <title>UoN IMS Volleyball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Roboto+Slab:wght@600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -453,6 +454,106 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
 .orgbox .linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; font: inherit; cursor: pointer; padding: 6px; }
 .orgbox form { display: grid; gap: 8px; max-width: 320px; margin: 10px auto 0; text-align: left; }
 .orgbox input { font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+
+/* ---------- Christmas theme ----------
+   Switched on for everyone by the organiser (Setup > Site theme, saved as config/league.theme = "christmas").
+   Everything here hangs off html[data-season="christmas"], so the standard look is untouched when it's off. */
+:root[data-season="christmas"] {
+  --bg: #fbf5ec; --surface: #ffffff; --ink: #1f2a23; --muted: #5d6b61; --line: #ecdcc8;
+  --court: #0b5a37; --court-ink: #ffffff; --brand-text: #b3121f; --ball: #e0a810; --ball-soft: #fcefc8;
+  --header-bg: #b3121f; --header-ink: #ffffff; --focus: #b3121f;
+  --xred: #c41e2a; --xgreen: #0b5a37; --xgold: #e0a810; --xsnow: #a9c1d6;
+  --festive: "Mountains of Christmas", var(--display);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-season="christmas"]:not([data-theme="light"]) {
+    --bg: #08160f; --surface: #10261b; --ink: #f1f5f2; --muted: #a4baad; --line: #234332;
+    --court: #13804f; --court-ink: #ffffff; --brand-text: #f4c542; --ball: #f4c542; --ball-soft: #3b3212;
+    --header-bg: #94101b; --header-ink: #ffffff; --focus: #f4c542;
+    --xred: #d62d39; --xgreen: #13804f; --xgold: #f4c542; --xsnow: #ffffff;
+  }
+}
+:root[data-theme="dark"][data-season="christmas"] {
+  --bg: #08160f; --surface: #10261b; --ink: #f1f5f2; --muted: #a4baad; --line: #234332;
+  --court: #13804f; --court-ink: #ffffff; --brand-text: #f4c542; --ball: #f4c542; --ball-soft: #3b3212;
+  --header-bg: #94101b; --header-ink: #ffffff; --focus: #f4c542;
+  --xred: #d62d39; --xgreen: #13804f; --xgold: #f4c542; --xsnow: #ffffff;
+}
+.xhat, .xlights, .xsnow, .xfoot { display: none; }
+[data-season="christmas"] body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' fill='none' stroke='%23a9c1d6' stroke-width='1.6' stroke-linecap='round' opacity='.35'%3E%3Cg transform='translate(40 46)'%3E%3Cpath d='M0-11V11M-9.5-5.5 9.5 5.5M-9.5 5.5 9.5-5.5M-3-8 0-5 3-8M-3 8 0 5 3 8'/%3E%3C/g%3E%3Cg transform='translate(132 120) scale(.7)'%3E%3Cpath d='M0-11V11M-9.5-5.5 9.5 5.5M-9.5 5.5 9.5-5.5M-3-8 0-5 3-8M-3 8 0 5 3 8'/%3E%3C/g%3E%3Ccircle cx='120' cy='34' r='1.6'/%3E%3Ccircle cx='60' cy='140' r='1.6'/%3E%3Ccircle cx='160' cy='70' r='1.2'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+/* header: red with falling-snow dots, candy-cane edge and fairy lights */
+[data-season="christmas"] header.top { box-shadow: none; }
+[data-season="christmas"] header.top::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: repeating-linear-gradient(-45deg, var(--xred) 0 8px, #ffffff 8px 16px); }
+[data-season="christmas"] .brand h1 { font-family: var(--festive); font-weight: 700; font-size: 32px; letter-spacing: .02em; text-shadow: 0 2px 0 rgba(70, 0, 8, .5); }
+[data-season="christmas"] .teampick { border-color: #ffffff; box-shadow: 0 0 0 2px var(--xgreen); }
+[data-season="christmas"] nav.tabs button[aria-selected="true"] { border-bottom-color: #ffffff; }
+[data-season="christmas"] .logowrap { position: relative; }
+[data-season="christmas"] .xhat { display: block; position: absolute; left: -11px; top: -12px; width: 34px; height: 30px; transform: rotate(-22deg); filter: drop-shadow(0 1px 1px rgba(0,0,0,.3)); pointer-events: none; }
+.logowrap { display: inline-flex; flex: none; }
+[data-season="christmas"] .xlights { display: flex; justify-content: space-around; position: absolute; left: 0; right: 0; top: calc(100% + 6px); height: 18px; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse 60px 8px at 30px -2px, transparent 7px, rgba(30,40,30,.55) 7.5px, transparent 8.5px) 0 0 / 60px 10px repeat-x; }
+.xlights i { position: relative; width: 7px; height: 11px; margin-top: 4px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 6px 1px var(--c); }
+.xlights i::before { content: ""; position: absolute; left: 1px; top: -3px; width: 5px; height: 4px; border-radius: 1px; background: #3b4a3f; }
+.xlights i:nth-child(4n+1) { --c: #ff4b4b; } .xlights i:nth-child(4n+2) { --c: #ffd23f; } .xlights i:nth-child(4n+3) { --c: #47d16c; } .xlights i:nth-child(4n) { --c: #4fb3ff; }
+.xlights i:nth-child(odd) { margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .xlights i { animation: twinkle 2.4s ease-in-out infinite; }
+  .xlights i:nth-child(3n) { animation-delay: -.8s; } .xlights i:nth-child(3n+1) { animation-delay: -1.6s; }
+}
+@keyframes twinkle { 50% { opacity: .35; box-shadow: none; } }
+/* falling snow over the page; never catches taps, off for reduced motion and while scoring */
+[data-season="christmas"] .xsnow { display: block; position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.xsnow i { position: absolute; top: -24px; color: var(--xsnow); font-style: normal; line-height: 1; text-shadow: 0 0 2px rgba(255,255,255,.9); animation: snowfall linear infinite; will-change: transform; }
+@keyframes snowfall { to { transform: translate3d(var(--drift, 30px), 110vh, 0) rotate(240deg); } }
+@media (prefers-reduced-motion: reduce) { [data-season="christmas"] .xsnow { display: none; } }
+[data-season="christmas"] body.in-live .xsnow, [data-season="christmas"].live-full .xsnow { display: none; }
+/* fixtures */
+[data-season="christmas"] .progress span { background: repeating-linear-gradient(-45deg, var(--xred) 0 6px, #ffffff 6px 12px); }
+[data-season="christmas"] .weeks button.now::after { content: "★ This Sunday"; background: var(--xred); color: #ffffff; }
+[data-season="christmas"] .weekhead h2::after { content: ""; display: inline-block; width: 30px; height: 24px; margin-left: 8px; vertical-align: -2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cpath fill='%230b7a45' d='M15 13C11 8 7 9 2 5c1 3-1 5 1 7-2 1-2 3-1 5 4-2 9-1 13-4z'/%3E%3Cpath fill='%23128a50' d='M15 13c4-5 8-4 13-8-1 3 1 5-1 7 2 1 2 3 1 5-4-2-9-1-13-4z'/%3E%3Ccircle cx='12.5' cy='15' r='3' fill='%23d0192b'/%3E%3Ccircle cx='17.5' cy='15' r='3' fill='%23e3283a'/%3E%3Ccircle cx='15' cy='19.5' r='3' fill='%23b3121f'/%3E%3Ccircle cx='16.5' cy='14' r='.9' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") no-repeat center / contain; }
+[data-season="christmas"] .mhead { background-image: radial-gradient(circle, rgba(255,255,255,.16) 1.3px, transparent 1.7px); background-size: 11px 11px; }
+[data-season="christmas"] .eyebrow, [data-season="christmas"] .stagemark { color: var(--brand-text); }
+[data-season="christmas"] .empty h2::before { content: "🎄 "; }
+/* courts: candy-red rails round each court */
+[data-season="christmas"] .vcourt { box-shadow: inset 0 0 0 3px #fff, 0 0 0 6px var(--xred); }
+[data-season="christmas"] .vcourt.mine { box-shadow: inset 0 0 0 3px #fff, 0 0 0 6px var(--xgold); }
+[data-season="christmas"] .htitle { color: var(--brand-text); }
+[data-season="christmas"] .entrance span { background: repeating-linear-gradient(-45deg, var(--xgreen) 0 14px, color-mix(in srgb, var(--xgreen) 82%, #000) 14px 28px); }
+/* standings: a star for the team on top, festive ribbons on the tables */
+[data-season="christmas"] .tablewrap { border-top: 3px solid var(--xred); }
+[data-season="christmas"] .standings tbody tr:first-child td.pos::after { content: " ★"; color: var(--xgold); }
+[data-season="christmas"] .stage.s-live::before { background: repeating-linear-gradient(-45deg, var(--xred) 0 5px, #ffffff 5px 10px); }
+[data-season="christmas"] .standings h3, [data-season="christmas"] .setup h3 { color: var(--brand-text); }
+/* setup */
+[data-season="christmas"] .setup section { border-top: 4px solid var(--xred); }
+/* live scorer: one red court, one green, both with a dusting of snow */
+[data-season="christmas"] .court.c0 .tap { background-color: var(--xred); color: #ffffff; }
+[data-season="christmas"] .court.c0 .minus { color: #ffffff; }
+[data-season="christmas"] .court.c1 .tap { background-color: var(--xgreen); }
+[data-season="christmas"] .court .tap { background-image: radial-gradient(circle, rgba(255,255,255,.14) 2px, transparent 2.6px); background-size: 22px 22px; }
+/* phone tab bar: candy-cane edge */
+@media (max-width: 640px) {
+  [data-season="christmas"] nav.tabs::before { content: ""; position: absolute; left: 0; right: 0; top: -5px; height: 5px; background: repeating-linear-gradient(-45deg, var(--xred) 0 8px, #ffffff 8px 16px); }
+  [data-season="christmas"] .brand h1 { font-size: 25px; }
+  [data-season="christmas"] .xhat { left: -9px; top: -9px; width: 28px; height: 25px; }
+  .xfoot b { font-size: 22px; }
+}
+/* footer greeting with a row of little trees */
+[data-season="christmas"] .xfoot { display: block; text-align: center; margin: 30px 0 4px; }
+.xfoot b { display: block; font-family: var(--festive); font-size: 26px; line-height: 1.2; color: var(--brand-text); }
+.xfoot .trees { display: block; height: 34px; margin: 6px auto 0; max-width: 300px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 34'%3E%3Cpath fill='%230b6b40' d='M30 2 19 16h5l-8 9h7l-8 7h30l-8-7h7l-8-9h5z'/%3E%3Crect x='27.5' y='30' width='5' height='4' fill='%236b4423'/%3E%3Cpath fill='%23e0a810' d='m30 0 1.2 2.6 2.8.3-2.1 1.9.6 2.8L30 6.2l-2.5 1.4.6-2.8L26 2.9l2.8-.3z'/%3E%3Ccircle cx='26' cy='19' r='1.6' fill='%23e3283a'/%3E%3Ccircle cx='34' cy='24' r='1.6' fill='%23e0a810'/%3E%3Ccircle cx='31' cy='13' r='1.4' fill='%234fb3ff'/%3E%3Ccircle cx='25' cy='28' r='1.6' fill='%23e0a810'/%3E%3Ccircle cx='37' cy='29' r='1.6' fill='%23e3283a'/%3E%3C/svg%3E") repeat-x center / 60px 34px; }
+/* organiser's theme picker */
+.themepick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.themeopt { display: grid; gap: 6px; text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: var(--radius); padding: 10px 12px; cursor: pointer; font-weight: 700; font-size: 15px; }
+.themeopt[aria-pressed="true"] { border-color: var(--brand-text); box-shadow: inset 0 0 0 1px var(--brand-text); }
+.themeopt small { font-weight: 500; font-size: 12px; color: var(--muted); }
+.themeopt .sw { display: flex; gap: 4px; }
+.themeopt .sw i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); }
 </style>
 </head>
 <body>
@@ -460,7 +561,10 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
 <header class="top">
   <div class="wrap">
     <div class="brand">
-      <img class="logo" src="uon-sport-shield.png" alt="University of Nottingham Sport" width="36" height="41">
+      <span class="logowrap">
+        <img class="logo" src="uon-sport-shield.png" alt="University of Nottingham Sport" width="36" height="41">
+        <svg class="xhat" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 26C7 13 14 4 25 3c6 0 9 4 10 10-3-3-6-4-8-2 1 5 2 10 2 15z" fill="#d0192b"/><path d="M9 25c4-9 9-15 16-17-5 4-8 10-9 18z" fill="#a50f1b" opacity=".55"/><rect x="2" y="23" width="30" height="8" rx="4" fill="#fff"/><circle cx="34.5" cy="14" r="4.5" fill="#fff"/></svg>
+      </span>
       <h1 id="leagueName">UoN IMS Volleyball</h1>
     </div>
     <select id="myTeam" class="teampick" aria-label="Your team"><option value="">Select your team</option></select>
@@ -471,6 +575,7 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
       <button role="tab" id="tab-setup" aria-selected="false" data-view="setup" hidden>Setup</button>
     </nav>
   </div>
+  <div class="xlights" aria-hidden="true"></div>
 </header>
 
 <main class="wrap">
@@ -480,6 +585,15 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
   <div id="view-live" class="live" hidden></div>
   <div id="view-standings" class="standings" hidden></div>
   <div id="view-setup" class="setup" hidden>
+    <section>
+      <h3>Site theme</h3>
+      <p>Changes the look of the site for everyone, straight away. Fixtures, scores and standings stay exactly the same.</p>
+      <div class="themepick" id="themePick">
+        <button type="button" class="themeopt" data-season-pick=""><span class="sw"><i style="background:#DEB406"></i><i style="background:#005F36"></i><i style="background:#faf6e4"></i></span>Standard<small>IMS yellow and green</small></button>
+        <button type="button" class="themeopt" data-season-pick="christmas"><span class="sw"><i style="background:#b3121f"></i><i style="background:#0b5a37"></i><i style="background:#e0a810"></i></span>Christmas 🎄<small>Snow, lights and Santa hats</small></button>
+      </div>
+      <span class="msg" id="themeMsg"></span>
+    </section>
     <section>
       <h3>Who's using the site</h3>
       <div id="statsOut"><p class="msg">Loading…</p></div>
@@ -517,8 +631,10 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
       <p>Just send the site link. Anyone with it can see fixtures and standings and score a match with Live score, then send the result in. Results they send count straight away. If someone tells you a score is wrong, edit it yourself. Only you, signed in, can type, change or remove scores and change fixtures. Once a result is sent it's final: only you can change it.</p>
     </section>
   </div>
+  <p class="xfoot" aria-hidden="true"><b>Merry Christmas from IMS Volleyball</b><span class="trees"></span></p>
   <p class="foot">All games at David Ross Sports Village · check Courts for your hall</p>
   <div class="orgbox" id="orgbox"></div>
+  <div class="xsnow" aria-hidden="true"></div>
 </main>
 
 <script>
@@ -1083,7 +1199,7 @@ if (typeof document !== "undefined") (function () {
     state.db = db; state.canWrite = true;
     await refreshAdmin();
     be.auth.onChange(refreshAdmin);
-    db.doc("config/league").onSnapshot(s => { state.league = s.exists ? s.data() : {}; renderHeader(); renderBanner(); }, e => console.warn(e));
+    db.doc("config/league").onSnapshot(s => { state.league = s.exists ? s.data() : {}; applySeason(state.league.theme); renderHeader(); renderBanner(); }, e => console.warn(e));
     db.collection("weeks").orderBy("order").onSnapshot(s => {
       state.weeks = s.docs.map(d => ({ id: d.id, ...d.data() }));
       state.ready = true;
@@ -1204,6 +1320,36 @@ if (typeof document !== "undefined") (function () {
   const missingScore = m => { if (!state.canAdmin || !isGame(m) || uncounted(m) || hasResult(m)) return false; const f = findMatch(m.id); const win = f && scoreWindow(m, f.w); return !!win && ukNow() > win.to; };
   const counts = m => { const s = scoreOf(m); return hasResult(m) && s.status !== "disputed"; };
   const mine = m => state.myTeam && (teamKey(m.home) === teamKey(state.myTeam) || teamKey(m.away) === teamKey(state.myTeam));
+
+  /* ---------- site theme (config/league.theme, set by the organiser in Setup) ---------- */
+  const SEASONS = { christmas: { color: "#b3121f" } };
+  function applySeason(theme) {
+    const t = SEASONS[theme] ? theme : "";
+    const root = document.documentElement;
+    if (t) root.dataset.season = t; else delete root.dataset.season;
+    store.set("ims-season", t);
+    $('meta[name="theme-color"]').setAttribute("content", t ? SEASONS[t].color : "#DEB406");
+    document.querySelectorAll("[data-season-pick]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.seasonPick === t)));
+    // decorations are only built while the theme is on
+    const lights = $(".xlights"), snow = $(".xsnow");
+    if (t !== "christmas") { lights.replaceChildren(); snow.replaceChildren(); return; }
+    if (!lights.childElementCount) for (let i = 0; i < 40; i++) lights.append(el("i"));
+    if (!snow.childElementCount) {
+      const flakes = ["❄", "❅", "❆", "•"];
+      for (let i = 0; i < 26; i++) {
+        const f = el("i", { text: flakes[i % flakes.length] }), size = 8 + Math.random() * 12, dur = 9 + Math.random() * 12;
+        f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;font-size:${size.toFixed(0)}px;opacity:${(.45 + Math.random() * .5).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s;--drift:${(Math.random() * 80 - 40).toFixed(0)}px`;
+        snow.append(f);
+      }
+    }
+  }
+  applySeason(document.documentElement.dataset.season || "");
+  document.querySelectorAll("[data-season-pick]").forEach(b => b.addEventListener("click", async () => {
+    const m = $("#themeMsg"), was = (state.league && state.league.theme) || "", val = b.dataset.seasonPick;
+    applySeason(val); m.className = "msg"; m.textContent = "Saving…";
+    try { await state.db.doc("config/league").update({ theme: val }); m.className = "msg ok"; m.textContent = val ? "Christmas theme is on for everyone." : "Back to the standard look for everyone."; }
+    catch (e) { applySeason(was); m.className = "msg err"; m.textContent = "Couldn't change the theme. Check you're signed in and try again."; }
+  }));
 
   /* ---------- render ---------- */
   function renderAll() { renderHeader(); renderBanner(); render(); }
@@ -2387,7 +2533,7 @@ if (typeof document !== "undefined") (function () {
   $("#clearPaste").addEventListener("click", () => { $("#pasteBox").value = ""; state.preview = null; renderPreview(); });
   $("#saveName").addEventListener("click", async () => {
     const m = $("#nameMsg");
-    try { await state.db.doc("config/league").set({ name: clean($("#nameInput").value) }); m.className = "msg ok"; m.textContent = "Saved"; }
+    try { await state.db.doc("config/league").update({ name: clean($("#nameInput").value) }); m.className = "msg ok"; m.textContent = "Saved"; }
     catch (e) { m.className = "msg err"; m.textContent = "Couldn't save the name."; }
   });
 
