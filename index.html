@@ -261,6 +261,14 @@ th.pts { color: var(--ink); }
 .drop label { color: var(--brand-text); font-weight: 600; cursor: pointer; text-decoration: underline; }
 .radios { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
 .msg { font-size: 13px; }
+.setup input#noticeInput { flex: 1 1 260px; max-width: 520px; }
+.switch { position: relative; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .knob { position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--line); transition: background .15s; flex: none; }
+.switch .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.switch input:checked + .knob { background: var(--win); }
+.switch input:checked + .knob::after { transform: translateX(20px); }
+.switch input:focus-visible + .knob { outline: 2px solid var(--ink); outline-offset: 2px; }
 .msg.ok { color: var(--win); }
 .msg.err { color: var(--bad); }
 .warnlist { margin: 0; padding-left: 18px; color: var(--warn); font-size: 13px; }
@@ -613,6 +621,16 @@ html.live-full header.top, html.live-full nav.tabs, html.live-full .foot, html.l
   <div id="view-live" class="live" hidden></div>
   <div id="view-standings" class="standings" hidden></div>
   <div id="view-setup" class="setup" hidden>
+    <section>
+      <h3>Site warning</h3>
+      <p>A yellow warning box shown at the top of every page, for everyone. Switching it off keeps your message, so you can switch it back on later without retyping.</p>
+      <label class="switch"><input type="checkbox" id="noticeOn"><span class="knob" aria-hidden="true"></span><span id="noticeState">Off</span></label>
+      <div class="row">
+        <input type="text" id="noticeInput" maxlength="300" placeholder="e.g. No games on Sun 29 Nov" aria-label="Warning message">
+        <button class="btn" id="saveNotice">Save message</button>
+      </div>
+      <span class="msg" id="noticeMsg"></span>
+    </section>
     <section>
       <h3>Site theme</h3>
       <p>Changes the look of the site for everyone, straight away. Fixtures, scores and standings stay exactly the same. Remember to switch back to Standard when the occasion is over.</p>
@@ -1449,12 +1467,24 @@ if (typeof document !== "undefined") (function () {
     if (!sel.dataset.wired) { sel.dataset.wired = "1"; sel.addEventListener("change", () => { state.myTeam = sel.value; store.set("ims-team", state.myTeam); sel.classList.toggle("set", !!sel.value); render(); }); }
     if (document.activeElement !== $("#nameInput")) $("#nameInput").value = (state.league && state.league.name) || "";
   }
+  function noticeShowing() {
+    const L = state.league || {};
+    return !!(L.notice && String(L.notice).trim()) && L.noticeOn !== false;
+  }
+  function renderNoticeSetup() {
+    const L = state.league || {}, on = noticeShowing();
+    $("#noticeOn").checked = on;
+    $("#noticeState").textContent = on ? "On: showing to everyone" : "Off";
+    if (document.activeElement !== $("#noticeInput")) $("#noticeInput").value = L.notice || "";
+  }
   function renderBanner() {
+    renderNoticeSetup();
     const b = $("#banner"); b.replaceChildren();
     if (state.noDb) b.append(el("div", { class: "notice warn" }, el("div", {}, el("strong", { text: "This site isn't connected to its database yet. " }), "Add the Supabase URL and anon key to config.js (see the README).")));
     else if (state.loadError) b.append(el("div", { class: "notice warn" }, el("div", {}, el("strong", { text: "Couldn't load the league. " }), "Check your connection and refresh the page.")));
-    // organiser's site-wide notice, from config/league.notice (e.g. "No games on Sun 29 Nov")
-    else if (state.league && state.league.notice) b.append(el("div", { class: "notice warn" }, el("div", {}, el("strong", { text: "⚠️ " }), String(state.league.notice))));
+    // organiser's site-wide notice: text in config/league.notice, shown while config/league.noticeOn is on
+    // (older docs without noticeOn show the text whenever there is some)
+    else if (noticeShowing()) b.append(el("div", { class: "notice warn" }, el("div", {}, el("strong", { text: "⚠️ " }), String(state.league.notice))));
   }
 
   /* ---------- fixtures ---------- */
@@ -2586,6 +2616,25 @@ if (typeof document !== "undefined") (function () {
   $("#pasteBox").addEventListener("input", () => { clearTimeout(pasteTimer); pasteTimer = setTimeout(() => { const t = $("#pasteBox").value; if (!t.trim()) { state.preview = null; renderPreview(); return; } buildPreview([{ rows: textToRows(t) }]); }, 250); });
   $("#sampleBtn").addEventListener("click", () => { $("#pasteBox").value = SAMPLE; buildPreview([{ rows: textToRows(SAMPLE) }]); });
   $("#clearPaste").addEventListener("click", () => { $("#pasteBox").value = ""; state.preview = null; renderPreview(); });
+  $("#noticeOn").addEventListener("change", async e => {
+    const m = $("#noticeMsg"), on = e.target.checked, text = clean($("#noticeInput").value);
+    if (on && !text) { e.target.checked = false; m.className = "msg err"; m.textContent = "Type a message first."; $("#noticeInput").focus(); return; }
+    m.className = "msg"; m.textContent = "Saving…";
+    // switching on also saves whatever is in the box, so on + text go live together
+    const patch = on ? { noticeOn: true, notice: text } : { noticeOn: false };
+    try { await state.db.doc("config/league").update(patch); m.className = "msg ok"; m.textContent = on ? "Warning is showing to everyone." : "Warning hidden. Your message is kept for next time."; }
+    catch (err) { e.target.checked = !on; m.className = "msg err"; m.textContent = "Couldn't change the warning. Check you're signed in and try again."; }
+    renderBanner();
+  });
+  $("#saveNotice").addEventListener("click", async () => {
+    const m = $("#noticeMsg"), text = clean($("#noticeInput").value), on = noticeShowing();
+    const patch = { notice: text }; if (!text) patch.noticeOn = false;
+    m.className = "msg"; m.textContent = "Saving…";
+    try { await state.db.doc("config/league").update(patch); m.className = "msg ok"; m.textContent = !text ? "Message cleared and warning switched off." : on ? "Saved. Everyone sees the new message." : "Saved. Switch it on to show it."; }
+    catch (err) { m.className = "msg err"; m.textContent = "Couldn't save the message."; }
+    renderBanner();
+  });
+  $("#noticeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("#saveNotice").click(); });
   $("#saveName").addEventListener("click", async () => {
     const m = $("#nameMsg");
     try { await state.db.doc("config/league").update({ name: clean($("#nameInput").value) }); m.className = "msg ok"; m.textContent = "Saved"; }
